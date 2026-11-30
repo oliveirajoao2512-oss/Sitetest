@@ -1,0 +1,53 @@
+{
+  "name": "nosso-dinheiro",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev:web": "vite",
+    "dev": "vite build && wrangler dev",
+    "build": "vite build",
+    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p web/tsconfig.json --noEmit",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "test:db": "python3 -I db/tests/test_schema.py db/migrations"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.0",
+    "@tanstack/react-query": "^5.108.4",
+    "hono": "^4.13.23",
+    "lucide-react": "^1.84.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261129.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "wrangler": "^4.169.1"
+  },
+  "cloudflare": {
+    "bindings": {
+      "SETUP_TOKEN": {
+        "description": "Invente uma senha longa (só letras e números, uns 30 caracteres) e **guarde**: ela é pedida uma única vez, na tela de **Primeiro acesso**, para criar os dois usuários."
+      },
+      "PBKDF2_ITERATIONS": {
+        "description": "Proteção da senha. Deixe **25000** no plano gratuito; no plano pago, use **100000**."
+      },
+      "DB": {
+        "description": "Banco de dados do app (lançamentos, contas, cartões). As tabelas são criadas sozinhas na publicação."
+      }
+    }
+  },
+  "engines": {
+    "node": ">=20.19"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "nosso-dinheiro",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+
+  // Repetições do hash de senha. 25.000 cabe nos 10 ms do plano gratuito.
+  // No plano pago (Workers Paid), troque para "100000" e publique de novo.
+  "vars": { "PBKDF2_ITERATIONS": "25000" },
+
+  // O app (React) é servido como arquivo estático; só /api/* passa pelo Worker.
+  "assets": {
+    "directory": "./web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "nosso-dinheiro-db",
+      "migrations_dir": "db/migrations"
+    }
+  ],
+
+  // Sala da família: avisa o outro aparelho em tempo real (WebSocket).
+  "durable_objects": {
+    "bindings": [{ "name": "REALTIME", "class_name": "FamilyRoom" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["FamilyRoom"] }],
+
+  // Endereço público só o workers.dev; sem URLs de pré-visualização abertas.
+  "workers_dev": true,
+  "preview_urls": false,
+
+  "observability": { "enabled": true }
+}

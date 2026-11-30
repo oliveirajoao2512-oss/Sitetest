@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+/* Tokens: a interface é neutra; as únicas cores são as pessoas e o dinheiro que entra. */
+@theme {
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-bg: #F2F3F6;
+  --color-surface: #FFFFFF;
+  --color-line: #E2E4EA;
+  --color-line-strong: #CDD1DB;
+  --color-ink: #1A1C2B;
+  --color-ink-2: #5B6075;
+  --color-ink-3: #8A8FA3;
+  --color-income: #0B8A5B;
+  --color-shared: #C08A1E;
+  --color-danger: #C0362C;
+  --color-warn: #A86A12;
+
+  --radius-hero: 22px;
+  --radius-panel: 14px;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); }
+
+.tnum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+
+:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; border-radius: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Folha (modal) entra de baixo no celular, aparece no centro no PC */
+@keyframes sheet-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.sheet-in { animation: sheet-in 180ms ease-out; }
+@keyframes toast-in { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+.toast-in { animation: toast-in 160ms ease-out; }
+
+input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.6; }
