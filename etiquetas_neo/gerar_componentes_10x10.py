@@ -11,6 +11,18 @@ from reportlab.pdfgen import canvas
 ORANGE = HexColor("#E8761E"); DARK = HexColor("#3A3A3C"); GRAY = HexColor("#8A8A8E")
 W, H = 100*mm, 100*mm
 
+PAIS = {
+ "A": "10001050901C", "B": "10001051001C", "C": "10001051601B",
+ "D": "10002002101",  "E": "10002002401B",
+}
+# componente -> itens pai (conforme estruturas EN0105)
+USO = {
+ "08002019801": "AB", "08002019901": "AB", "08002020001": "A", "08002020101": "BCE",
+ "08002020201": "ABCDE", "08002020301": "ABCDE", "08002021501": "CDE", "08002021601": "CDE",
+ "08002027301": "D", "08002038901": "D", "08101037201": "A", "08101037301": "B",
+ "08101037401": "CE", "08101037501": "CE",
+}
+
 COMPONENTES = [
  ("08002019801", "RESERVATORIO GEM BCAR HB/NB SUPERIOR"),
  ("08002019901", "RESERVATORIO GEM BCAR HB/NB INFERIOR"),
@@ -39,29 +51,45 @@ def etiqueta(c, x, y, cod, desc):
     c.setFillColor(white); c.setStrokeColor(HexColor("#C9C9CC")); c.setLineWidth(.8)
     c.roundRect(0, 0, W, H, 3*mm, fill=1, stroke=1)
     c.setFillColor(ORANGE); c.rect(0, H-4*mm, W, 4*mm, fill=1, stroke=0)
-    lh = 18*mm; lw = lh*LR
-    c.drawImage(LOGO, (W-lw)/2, H-7*mm-lh, width=lw, height=lh)
-    c.setStrokeColor(ORANGE); c.setLineWidth(1.6); c.line(8*mm, 68*mm, W-8*mm, 68*mm)
-    c.setFillColor(GRAY); c.setFont("Helvetica-Bold", 10); c.drawCentredString(W/2, 62*mm, "CÓDIGO")
-    c.setFillColor(DARK); c.setFont("Helvetica-Bold", 38); c.drawCentredString(W/2, 50*mm, cod)
-    c.setFillColor(ORANGE); c.rect(W/2-12*mm, 45*mm, 24*mm, 1.6*mm, fill=1, stroke=0)
-    # descrição: maior fonte que caiba em até 3 linhas
+    lh = 13*mm; lw = lh*LR
+    c.drawImage(LOGO, (W-lw)/2, 81*mm, width=lw, height=lh)
+    c.setStrokeColor(ORANGE); c.setLineWidth(1.6); c.line(8*mm, 78.5*mm, W-8*mm, 78.5*mm)
+    c.setFillColor(GRAY); c.setFont("Helvetica-Bold", 8); c.drawCentredString(W/2, 74*mm, "CÓDIGO")
+    c.setFillColor(DARK); c.setFont("Helvetica-Bold", 32); c.drawCentredString(W/2, 64*mm, cod)
+    c.setFillColor(ORANGE); c.rect(W/2-12*mm, 60.5*mm, 24*mm, 1.4*mm, fill=1, stroke=0)
+    # descrição centrada na faixa 48..58 mm
     maxw = W-16*mm
-    for fs in (22, 20, 18, 16, 14, 12):
+    for fs in (17, 15, 13, 11):
         lines = simpleSplit(desc, "Helvetica-Bold", fs, maxw)
-        if len(lines) <= (2 if fs >= 18 else 3): break
-    lead = fs*1.2
-    top, bottom = 41*mm, 24*mm
-    block = (len(lines)-1)*lead*0.3528*mm + fs*0.3528*mm*0.7
-    ytxt = (top+bottom)/2 + block/2 - fs*0.3528*mm*0.7
+        if len(lines) <= 2: break
+    lead = fs*1.15*0.3528*mm
+    ytxt = 53*mm + (len(lines)-1)*lead/2 - fs*0.3528*mm*0.35
     c.setFillColor(DARK); c.setFont("Helvetica-Bold", fs)
-    for i, ln in enumerate(lines): c.drawCentredString(W/2, ytxt - i*lead*0.3528*mm, ln)
-    bw = .5*mm
-    bc = code128.Code128(cod, barHeight=11*mm, barWidth=bw, quiet=False)
-    while bc.width > W-16*mm: bw -= .01*mm; bc = code128.Code128(cod, barHeight=11*mm, barWidth=bw, quiet=False)
-    bc.drawOn(c, (W-bc.width)/2, 11*mm)
-    c.setFillColor(DARK); c.rect(0, 0, W, 8*mm, fill=1, stroke=0)
-    c.setFillColor(white); c.setFont("Helvetica-Bold", 10); c.drawCentredString(W/2, 2.8*mm, "NEO POLÍMEROS · IDENTIFICAÇÃO DE COMPONENTE")
+    for i, ln in enumerate(lines): c.drawCentredString(W/2, ytxt - i*lead, ln)
+    # código de barras
+    bw = .45*mm
+    bc = code128.Code128(cod, barHeight=7*mm, barWidth=bw, quiet=False)
+    while bc.width > W-16*mm: bw -= .01*mm; bc = code128.Code128(cod, barHeight=7*mm, barWidth=bw, quiet=False)
+    bc.drawOn(c, (W-bc.width)/2, 38*mm)
+    # caixa do(s) item(ns) pai
+    c.setFillColor(HexColor("#F4F4F5")); c.setStrokeColor(HexColor("#C9C9CC")); c.setLineWidth(.6)
+    c.roundRect(8*mm, 8.5*mm, W-16*mm, 26*mm, 2*mm, fill=1, stroke=1)
+    c.setFillColor(ORANGE); c.rect(8*mm, 8.5*mm+26*mm-1.8*mm, W-16*mm, 1.8*mm, fill=1, stroke=0)
+    c.setFillColor(GRAY); c.setFont("Helvetica-Bold", 8)
+    c.drawCentredString(W/2, 28.5*mm, "ITEM PAI (PN) - USADO EM")
+    pns = [PAIS[k] for k in USO[cod]]
+    rows = [pns[i:i+2] for i in range(0, len(pns), 2)]
+    colw = (W-16*mm)/2
+    if len(rows) == 1 and len(rows[0]) == 1: fs2, ys = 15, [18.5*mm]
+    elif len(rows) == 1: fs2, ys = 12.5, [19*mm]
+    elif len(rows) == 2: fs2, ys = 12.5, [23*mm, 15*mm]
+    else: fs2, ys = 12, [23.5*mm, 17.5*mm, 11.5*mm]
+    c.setFillColor(DARK); c.setFont("Helvetica-Bold", fs2)
+    for r, row in enumerate(rows):
+        x0 = 8*mm + (2-len(row))*colw/2
+        for j, p in enumerate(row): c.drawCentredString(x0 + (j+.5)*colw, ys[r], p)
+    c.setFillColor(DARK); c.rect(0, 0, W, 6*mm, fill=1, stroke=0)
+    c.setFillColor(white); c.setFont("Helvetica-Bold", 9); c.drawCentredString(W/2, 2*mm, "NEO POLÍMEROS · IDENTIFICAÇÃO DE COMPONENTE")
     c.restoreState()
 
 c = canvas.Canvas("etiquetas_componentes_10x10_individual.pdf", pagesize=(W, H))
