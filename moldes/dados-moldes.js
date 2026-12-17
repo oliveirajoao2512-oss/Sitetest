@@ -19,14 +19,14 @@ window.MOLDES_BASE = [
     numero: "M095",
     pn: "100.01.0472.04",
     descricao: "IP DUCT 94.8226P",
-    prateleira: "E",
-    nivel: 1,
-    fileira: 1,
+    prateleira: "D",
+    nivel: 2,
+    fileira: 3,
     peso: 1200,
     dimensoes: "850 x 664 x 1870",
     fabricante: "Prodemol",
     os: "584A",
-    obs: "Posição de exemplo - confirmar no barracão.",
+    obs: "",
     fotos: ["fotos/M095.webp", "fotos/M095-placa.webp"]
   }
 ];
